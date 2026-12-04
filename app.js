@@ -61,7 +61,7 @@ h+=`<div class="card"><h4>التغطية الحالية (${BYLAWS.length-1} لا
 view.innerHTML=h;b2.calc()}
 // ---- HOME
 function home(){const hrs=gpaOf(S.courses,S.prevHrs&&S.prevGpa?S.prevHrs:0,S.prevGpa);const done=Object.values(S.status).filter(v=>v==='done').length;
-view.innerHTML=`<div class="card"><h2>أهلًا بيك 👋</h2><p>مكان واحد لطالب الهندسة: احسب معدلك وشوف محتاج كام تعدي، خطط لتخرجك، دور في أرشيف المذاكرة، واسأل زمايلك والمساعد.</p>
+view.innerHTML=`<div class="card"><h2>أهلًا بيك 👋</h2><p>مكان واحد لطالب الجامعة: احسب معدلك وشوف محتاج كام تعدي، خطط لتخرجك، دور في أرشيف المذاكرة، واسأل زمايلك والمساعد.</p>
 <div class="info">دي نسخة تجريبية للتجربة. المواد والأسئلة والأرشيف نماذج، ومفيش أي بيانات حقيقية من الجامعة. اللي بتكتبه بيتحفظ على جهازك بس.</div></div>
 <div class="grid g3"><div class="stat"><b>${hrs.gpa?hrs.gpa.toFixed(2):'—'}</b><span>معدلك الحالي (من تبويب المعدل)</span></div><div class="stat"><b>${done}/${CURR.length}</b><span>مواد خلصتها في المخطط</span></div><div class="stat"><b>${allArch().length}</b><span>مادة في الأرشيف النموذجي</span></div></div>
 <div class="grid g2" style="margin-top:12px">${[['gpa','📊','حاسبة المعدل','احسب المعدل التراكمي، وشوف محتاج كام في الفاينل أو الترم الجاي.'],['plan','🎓','مخطط التخرج','علّم موادك، وهيقترحلك مواد الترم الجاي حسب المتطلبات السابقة وحد الساعات.'],['archive','📚','الأرشيف والبحث','دور بالعربي جوه ملخصات وتدريبات، وجرب أسئلة اختبرني.'],['qa','💬','أسئلة وأجوبة','اسأل واجاوب وصوّت على أحسن إجابة.'],['ai','✨','المساعد','اسأله وهيرد من الأرشيف ويقولك المصدر.']].map(f=>`<div class="card feat" data-go="${f[0]}"><div class="ic">${f[1]}</div><h3>${f[2]}</h3><p class="mut">${f[3]}</p></div>`).join('')}</div>`;
