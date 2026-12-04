@@ -49,6 +49,12 @@ BYLAWS.push(
 {id:"benha-fci",type:"public",uni:"جامعة بنها",fac:"cs",year:"2019 (يوليو 2019، كلية الحاسبات والذكاء الاصطناعي)",url:"https://fci.bu.edu.eg/images/2020-2021/bylaw/BFCAI_Bylaw_Undergradute13_final.pdf",scale:[["A+",90,4],["A",85,3.7],["B+",80,3.3],["B",75,3],["C+",70,2.7],["C",65,2.4],["D+",60,2.2],["D",50,2],["F",0,0]],rules:["لاحظ إن النجاح يبدأ من D (50%) في الجدول ده."]},
 {id:"asu-fcis",type:"public",uni:"جامعة عين شمس",fac:"cs",year:"2024-2025 (دليل برنامج علوم الحاسب، كلية الحاسب وعلوم المعلومات)",url:"https://cis.asu.edu.eg/storage/uploads/mediacenter/2024/DxnMFgSMO2NdrsGL.pdf",scale:S1,rules:["المصدر هو دليل البرنامج الرسمي (Program Handbook) وليس ملف اللائحة نفسه."]}
 );
+
+BYLAWS.push(
+{id:"pua-den",type:"private",uni:"جامعة فاروس بالإسكندرية",fac:"dent",year:"2025",url:"https://www.pua.edu.eg/wp-content/uploads/2025/09/Dentistry-Bylaw_25-06-2025_Final.pdf",scale:[["A",90,4],["A-",85,3.7],["B+",82,3.4],["B",78,3.2],["B-",75,3],["C+",72,2.8],["C",68,2.6],["C-",65,2.4],["D+",62.5,2.2],["D",60,2],["F",0,0]],rules:["النجاح في المقرر: D (60%) على الأقل."]},
+{id:"bnu-med",type:"ahlia",uni:"جامعة بنها الأهلية",fac:"med",year:"2022",url:"https://med.bnu.edu.eg/images/bachelorStudent/1736860848.pdf",scale:[["A+",90,4],["A",85,3.67],["B+",80,3.33],["B",75,3],["C+",70,2.67],["C",65,2.33],["D",60,2],["F",0,0]],rules:["الراسب في المقرر بيحصل على أقصى درجة 60% في دور تاني، ولو أعاد المقرر الحد الأقصى 84.9% (B+) (حسب نص اللائحة)."]},
+{id:"bue-ph",type:"private",uni:"الجامعة البريطانية في مصر (BUE)",fac:"pharm",year:"أغسطس 2019 (PharmD)",url:"https://www.bue.edu.eg/uploads/editor/Faculty%20of%20Pharmacy%20bylaws%20-%20PharmD.pdf",scale:[["A+",89,4],["A",87,3.9],["A-",85,3.7],["B+",82,3.5],["B",79,3.1],["B-",75,2.7],["C+",72,2.5],["C",69,2.3],["C-",65,2.0],["D+",60,1.8],["F",0,0]],rules:["الجدول بيستخدم النسب المصرية المناظرة. مقررات اللغة الإنجليزية والرياضيات فقط ليها تقديرات D- (55-59 = 1.6) وD (50-54 = 1.3) كنجاح."]}
+);
 BYLAWS.push({id:"manual",type:"manual",uni:"إدخال يدوي",fac:"manual",year:"-",url:null,urlNote:"لا يوجد - سلم عام شائع للتجربة فقط",scale:S1,rules:["جامعتك أو كليتك مش في القائمة. السلم هنا سلم شائع (مثل عين شمس) للتجربة فقط. غيّر التقديرات حسب لائحتك قبل ما تعتمد على النتيجة."]});
 const TYPES={manual:"جامعتي مش موجودة (إدخال يدوي)",public:"جامعة حكومية",ahlia:"جامعة أهلية",private:"جامعة خاصة"};
 const FACS={manual:"أي كلية",eng:"الهندسة",cs:"الحاسبات والمعلومات",med:"الطب",dent:"طب الأسنان",pharm:"الصيدلة",pt:"العلاج الطبيعي"};
