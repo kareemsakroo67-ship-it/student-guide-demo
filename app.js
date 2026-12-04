@@ -24,7 +24,41 @@ const hl=(txt,q)=>{let h=LTR(esc(txt));for(const t of toks(q)){if(t.length<2||/^
 // ---- tabs
 const tabs=$('#tabs');
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)});
-function go(t){S.tab=t;save();[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===t));({home,gpa,plan,archive,qa,ai}[t]||home)();window.scrollTo(0,0)}
+function go(t){S.tab=t;save();[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===t));({home,gpa,plan,archive,qa,ai,bylaws}[t]||home)();window.scrollTo(0,0)}
+
+// ---- BYLAWS (v2)
+const b2st={type:'',uni:'',fac:'',dept:'',year:'',rows:[],pg:'',pc:''};
+const b2o=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}"${k==v?' selected':''}>${esc(t)}</option>`).join('');
+const b2bl=()=>BYLAWS.find(b=>b.type==b2st.type&&b.uni==b2st.uni&&b.fac==b2st.fac);
+const b2unis=()=>[...new Set(BYLAWS.filter(b=>b.type==b2st.type).map(b=>b.uni))];
+const b2facs=()=>[...new Set(BYLAWS.filter(b=>b.type==b2st.type&&b.uni==b2st.uni).map(b=>b.fac))];
+const b2gp=(b,g)=>{const r=b.scale.find(x=>x[0]==g);return r?r[2]:null};
+window.b2={
+setv(k,v){b2st[k]=v;if(k=='type'){b2st.uni=b2st.fac=b2st.dept=b2st.year='';b2st.rows=[]}if(k=='uni'){b2st.fac=b2st.dept=b2st.year='';b2st.rows=[]}if(k=='fac'){b2st.dept=b2st.year='';b2st.rows=[];const b=b2bl();if(b&&b.courses)b2st.rows=b.courses.map(c=>({n:c[0],c:c[1],g:''}))}bylaws()},
+setf(k,v){b2st[k]=v},
+calc(){const b=b2bl();if(!b)return;let q=0,h=0;b2st.rows.forEach(r=>{const p=b2gp(b,r.g),c=+r.c;if(p!==null&&c>0){q+=p*c;h+=c}});const sg=h?q/h:0;let t=sg;const pg=parseFloat(b2st.pg),pc=parseFloat(b2st.pc);if(pc>0&&pg>=0)t=(pg*pc+q)/(pc+h);const o=$('#b2out');if(o)o.innerHTML=h?`معدل الفصل: <span class="big">${sg.toFixed(2)}</span> (${h} ساعة)`+(pc>0?`<br>التراكمي بعد الفصل: <span class="big">${t.toFixed(2)}</span>`:''):'اختار تقدير لمقرر واحد على الأقل'},
+upd(i,k,v){b2st.rows[i][k]=v;b2.calc()},
+addRow(){b2st.rows.push({n:'',c:3,g:''});bylaws()},
+delRow(i){b2st.rows.splice(i,1);bylaws()},
+apply(){const b=b2bl();window.SCALE=b.scale.map(r=>[r[1],r[0],r[2]]).sort((x,y)=>y[0]-x[0]);window.scaleName=b.uni+' - '+FACS[b.fac];go('gpa')}
+};
+function bylaws(){const s=b2st;let h=`<div class="card"><h3>اختار لائحتك</h3><label>نوع الجامعة</label><select onchange="b2.setv('type',this.value)"><option value="">اختار</option>${b2o(Object.entries(TYPES),s.type)}</select>`;
+if(s.type)h+=`<label>الجامعة</label><select onchange="b2.setv('uni',this.value)"><option value="">اختار</option>${b2o(b2unis().map(u=>[u,u]),s.uni)}</select>`;
+if(s.uni)h+=`<label>الكلية</label><select onchange="b2.setv('fac',this.value)"><option value="">اختار</option>${b2o(b2facs().map(f=>[f,FACS[f]]),s.fac)}</select>`;
+if(s.fac=='eng')h+=`<label>القسم (اختياري)</label><select onchange="b2.setf('dept',this.value)"><option value="">—</option>${b2o(((b2bl()||{}).depts||DEPTS).map(d=>[d,d]),s.dept)}</select>`;
+if(s.fac)h+=`<label>السنة</label><select onchange="b2.setf('year',this.value)"><option value="">—</option>${b2o([1,2,3,4,5,6].map(y=>[y,'السنة '+y]),s.year)}</select>`;
+h+=`<p class="mut">لو لائحتك مش في القائمة، اختار "جامعتي مش موجودة" للإدخال اليدوي. مش بنضيف لايحة غير لما نلاقيها منشورة رسمياً.</p></div>`;
+const b=s.fac?b2bl():null;
+if(b){h+=`<div class="card"><b>اللائحة:</b> ${esc(TYPES[b.type])} - ${esc(b.uni)} - ${esc(FACS[b.fac])}<br>سنة اللائحة: ${esc(b.year)}<br>المصدر: ${b.url?`<a target="_blank" rel="noopener" href="${esc(b.url)}">رابط اللائحة</a>`:esc(b.urlNote||'')}${b.approx?'<br><b>تقريبي، راجع الملاحظة تحت.</b>':''}
+<h4>سلم التقديرات</h4><table style="width:100%;text-align:center"><tr><th>التقدير</th><th>من %</th><th>النقاط</th></tr>${b.scale.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]===null?"—":r[2]}</td></tr>`).join('')}</table>
+${b.rules.length?'<h4>قواعد مهمة</h4><ul>'+b.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'</ul>':''}
+${b.bandsOnly?'':'<button class="btn" onclick="b2.apply()">طبّق السلم ده على تبويب المعدل</button>'}</div>
+${b.bandsOnly?'':`<div class="card"><h4>حاسبة سريعة بالسلم ده</h4><small class="mut">${esc(b.coursesNote||'ضيف مقرراتك يدوي.')}</small>
+<div class="row"><input placeholder="معدلك التراكمي السابق" value="${esc(s.pg)}" oninput="b2.setf('pg',this.value);b2.calc()"><input placeholder="ساعاتك السابقة" value="${esc(s.pc)}" oninput="b2.setf('pc',this.value);b2.calc()"></div>
+${s.rows.map((r,i)=>`<div class="row"><input value="${esc(r.n)}" placeholder="اسم المقرر" oninput="b2.upd(${i},'n',this.value)"><input type="number" style="max-width:70px" value="${esc(r.c)}" oninput="b2.upd(${i},'c',this.value)"><select onchange="b2.upd(${i},'g',this.value)"><option value="">تقدير</option>${b2o(b.scale.map(x=>[x[0],x[0]]),r.g)}</select><button class="btn red sm" onclick="b2.delRow(${i})">✕</button></div>`).join('')}
+<button class="btn sec" onclick="b2.addRow()">+ مقرر</button><div id="b2out" style="margin-top:8px"></div></div>`}`}
+h+=`<div class="card"><h4>التغطية الحالية (${BYLAWS.length-1} لائحة)</h4><table style="width:100%;text-align:center"><tr><th>الجامعة</th><th>الكلية</th><th>السنة</th></tr>${BYLAWS.filter(x=>x.id!='manual').map(x=>`<tr><td>${esc(x.uni)}</td><td>${esc(FACS[x.fac])}</td><td>${esc((x.year.match(/20\d\d(-20\d\d)?/)||['غير مذكورة'])[0])}</td></tr>`).join('')}</table></div>`;
+view.innerHTML=h;b2.calc()}
 // ---- HOME
 function home(){const hrs=gpaOf(S.courses,S.prevHrs&&S.prevGpa?S.prevHrs:0,S.prevGpa);const done=Object.values(S.status).filter(v=>v==='done').length;
 view.innerHTML=`<div class="card"><h2>أهلًا بيك 👋</h2><p>مكان واحد لطالب الهندسة: احسب معدلك وشوف محتاج كام تعدي، خطط لتخرجك، دور في أرشيف المذاكرة، واسأل زمايلك والمساعد.</p>
@@ -34,7 +68,7 @@ view.innerHTML=`<div class="card"><h2>أهلًا بيك 👋</h2><p>مكان و�
 view.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go))}
 // ---- GPA
 function gpa(){
-view.innerHTML=`<div class="card"><h2>حاسبة المعدل</h2><p class="mut">اكتب الدرجة من 100. المقياس المستخدم مقياس شائع للتجربة، ومش بالضرورة هو مقياس كليتك. راجع اللايحة الرسمية.</p>
+view.innerHTML=`<div class="card"><h2>حاسبة المعدل</h2><p class="mut">${window.scaleName?"السلم المطبّق: <b>"+esc(window.scaleName)+"</b>. ":""}اكتب الدرجة من 100. المقياس المستخدم مقياس شائع للتجربة، ومش بالضرورة هو مقياس كليتك. راجع اللايحة الرسمية.</p>
 <div class="row"><div><label>معدلك التراكمي قبل الترم (اختياري)</label><input id="pg" inputmode="decimal" placeholder="مثال 2.1" value="${esc(S.prevGpa)}"></div><div><label>ساعاتك قبل الترم</label><input id="ph" inputmode="numeric" placeholder="مثال 60" value="${esc(S.prevHrs)}"></div></div>
 <table><thead><tr><th>المادة</th><th>ساعات</th><th>الدرجة</th><th>التقدير</th><th></th></tr></thead><tbody id="rows"></tbody></table>
 <button class="btn sec sm" id="add">+ مادة</button></div>
@@ -107,5 +141,5 @@ const r=search(q);if(!r.length)return{h:'ملقتش حاجة في الأرشيف
 return{h:`<b>${esc(top.title)}</b>\n${fx(top.body)}<span class="src">المصدر: الأرشيف النموذجي · ${esc(top.course)} · ${esc(top.type)}${more?'<br>كمان ممكن يفيدك: '+more:''}</span>`}}
 const send=t=>{t=t.trim();if(!t)return;chatLog.push({r:'u',t});const r=reply(t);chatLog.push({r:'b',h:r.h});draw()};
 $('#go').onclick=()=>{send($('#in').value);$('#in').value=''};$('#in').onkeydown=e=>{if(e.key==='Enter'){$('#go').click()}};$('#sg').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)}}
-const H=location.hash.slice(1);if(H)S.tab=H;go(S.tab&&['home','gpa','plan','archive','qa','ai'].includes(S.tab)?S.tab:'home');
+let H=location.hash.slice(1);const pre=BYLAWS.find(x=>'b-'+x.id==H);if(pre){b2st.type=pre.type;b2st.uni=pre.uni;b2.setv('fac',pre.fac);b2st.year='1';if(!b2st.rows.length)b2st.rows=[{n:'',c:3,g:'A-'},{n:'',c:3,g:'B+'}];b2st.pg='3.1';b2st.pc='30';H='bylaws'}if(H)S.tab=H;go(S.tab&&['home','gpa','plan','archive','qa','ai','bylaws'].includes(S.tab)?S.tab:'home');
 })();
